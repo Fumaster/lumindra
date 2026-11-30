@@ -1,4 +1,4 @@
-const CACHE = 'lumindra-v2';
+const CACHE = 'lumindra-v3';
 const ASSETS = [
   '/',
   '/index.html',
