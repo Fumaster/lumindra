@@ -33,11 +33,25 @@
     });
   });
 
+  /* iTunes: send known regions to their own store; everyone else keeps Apple's geo link. */
+  var tz = '', lang = (navigator.languages || [navigator.language || '']).join(',');
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var cc = /^Australia\//.test(tz) || /en-AU/i.test(lang) ? 'au' : tz === 'Europe/London' ? 'gb' : /^Asia\/(Makassar|Jakarta|Jayapura|Pontianak)$/.test(tz) ? 'id' : '';
+  if (cc) d.querySelectorAll('a[data-shop="itunes"]').forEach(function (a) {
+    a.href = a.href.replace('https://geo.music.apple.com/', 'https://music.apple.com/' + cc + '/');
+  });
+
+  d.querySelectorAll('a[data-music]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      track(a.dataset.shop === 'spotify' ? 'music_listen_click' : 'music_buy_click', { release: a.dataset.music, shop: a.dataset.shop, page: location.pathname });
+    });
+  });
+
   d.querySelectorAll('.reel').forEach(function (r) {
     var v = r.querySelector('video'), b = r.querySelector('.reel-play'), seen = false;
     b.hidden = false; v.controls = false;
     b.addEventListener('click', function () { v.controls = true; v.play(); v.focus(); });
-    v.addEventListener('play', function () { b.hidden = true; if (!seen) { seen = true; track('book_reel_play', { page: location.pathname }); } });
+    v.addEventListener('play', function () { b.hidden = true; if (!seen) { seen = true; track(r.dataset.reel === 'label' ? 'label_video_play' : 'book_reel_play', { page: location.pathname }); } });
     v.addEventListener('ended', function () { v.controls = false; b.hidden = false; v.load(); });
   });
 })();
