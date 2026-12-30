@@ -47,6 +47,24 @@
     });
   });
 
+  /* YouTube: load the player only when someone presses play */
+  d.querySelectorAll('.yt-play').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var f = d.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.video + '?autoplay=1&rel=0&playsinline=1';
+      f.title = a.dataset.title; f.allowFullscreen = true;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      track('music_video_play', { video: a.dataset.title });
+      a.replaceWith(f); f.focus();
+    });
+  });
+  d.querySelectorAll('a[data-yt]').forEach(function (a) {
+    a.addEventListener('click', function () { track('youtube_channel_click', { action: a.dataset.yt }); });
+  });
+
   d.querySelectorAll('.reel').forEach(function (r) {
     var v = r.querySelector('video'), b = r.querySelector('.reel-play'), seen = false;
     b.hidden = false; v.controls = false;
