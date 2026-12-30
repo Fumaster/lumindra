@@ -1,0 +1,43 @@
+/* Amazon store links + reel. Links work without JS (they default to amazon.com). */
+(function () {
+  'use strict';
+  var d = document, KEY = 'lumindra-store';
+  var HOST = { au: 'www.amazon.com.au', us: 'www.amazon.com', uk: 'www.amazon.co.uk' };
+  function track(name, data) { if (typeof window.gtag === 'function') window.gtag('event', name, data); }
+
+  function guess() {
+    try { var s = localStorage.getItem(KEY); if (HOST[s]) return s; } catch (e) {}
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var lang = (navigator.languages || [navigator.language || '']).join(',');
+    if (/^Australia\//.test(tz) || /en-AU/i.test(lang)) return 'au';
+    if (tz === 'Europe/London') return 'uk';
+    return 'us';
+  }
+  var store;
+  function setStore(s) {
+    store = s;
+    d.querySelectorAll('a[data-asin]').forEach(function (a) { a.href = 'https://' + HOST[s] + '/dp/' + a.dataset.asin; });
+    d.querySelectorAll('[data-store]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.store === s ? 'true' : 'false'); });
+  }
+  setStore(guess());
+  d.querySelectorAll('[data-store]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setStore(b.dataset.store);
+      try { localStorage.setItem(KEY, b.dataset.store); } catch (e) {}
+    });
+  });
+  d.querySelectorAll('a[data-asin]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      track('amazon_click', { book: a.dataset.book, format: a.dataset.format, store: store, page: location.pathname });
+    });
+  });
+
+  d.querySelectorAll('.reel').forEach(function (r) {
+    var v = r.querySelector('video'), b = r.querySelector('.reel-play'), seen = false;
+    b.hidden = false; v.controls = false;
+    b.addEventListener('click', function () { v.controls = true; v.play(); v.focus(); });
+    v.addEventListener('play', function () { b.hidden = true; if (!seen) { seen = true; track('book_reel_play', { page: location.pathname }); } });
+    v.addEventListener('ended', function () { v.controls = false; b.hidden = false; v.load(); });
+  });
+})();
