@@ -53,6 +53,15 @@
     rv.forEach(function (el) { io.observe(el); });
   } else rv.forEach(function (el) { el.classList.add('in'); });
 
+  /* hero video */
+  d.querySelectorAll('.hv-frame').forEach(function (f) {
+    var v = f.querySelector('video'), b = f.querySelector('.hv-play'), seen = false;
+    b.hidden = false; v.controls = false;
+    b.addEventListener('click', function () { v.controls = true; v.play(); v.focus(); });
+    v.addEventListener('play', function () { b.hidden = true; if (!seen) { seen = true; if (typeof w.gtag === 'function') w.gtag('event', 'hero_video_play', { page: location.pathname }); } });
+    v.addEventListener('ended', function () { v.controls = false; b.hidden = false; v.load(); });
+  });
+
   /* counters */
   var cs = d.querySelectorAll('[data-count]');
   function runCount(el) {
